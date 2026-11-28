@@ -1,6 +1,1 @@
-export interface Campaign {
-  id: number;
-  name: string;
-  system: string;
-  story: string;
-}
+export type { Campaign, CampaignStatus } from '../services/campaign.service';

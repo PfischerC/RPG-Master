@@ -1,43 +1,73 @@
-<h2>Minhas Campanhas</h2>
-
-<div class="campaign-filters" role="group" aria-label="Filtrar campanhas por status">
-  <button
-    *ngFor="let filter of filters"
-    type="button"
-    class="filter-button"
-    [class.active]="selectedFilter === filter"
-    [attr.aria-pressed]="selectedFilter === filter"
-    (click)="setFilter(filter)"
-  >{{ filter === 'Pausada' ? 'Pausadas' : filter === 'Finalizada' ? 'Finalizadas' : filter }}</button>
-</div>
-
-<p class="filter-count">{{ filteredCampaigns.length }} {{ filteredCampaigns.length === 1 ? 'campanha encontrada' : 'campanhas encontradas' }}</p>
-
-<div class="cards" *ngIf="filteredCampaigns.length > 0; else noCampaigns">
-  <div
-    class="card"
-    [class.card-finalized]="c.status === 'Finalizada'"
-    *ngFor="let c of filteredCampaigns"
-    [routerLink]="['/campanha', c.id]"
-  >
-
-    <div class="card-header">
-  <span class="badge" [attr.data-system]="c.system">{{ c.system }}</span>
-  <span class="icon">{{ getIcon(c.system) }}</span>
-  <span class="campaign-status" [class.status-paused]="c.status === 'Pausada'" [class.status-finalized]="c.status === 'Finalizada'">{{ c.status || 'Em andamento' }}</span>
-</div>
-
-
-    <h3>{{ c.name }}</h3>
-    <p>{{ c.description }}</p>
-    <small *ngIf="c.status === 'Finalizada'" class="archived-hint">Campanha encerrada · disponível para consulta</small>
-
+<div class="page-heading">
+  <div>
+    <h2>Minhas Campanhas</h2>
+    <p class="page-subtitle">Acompanhe o andamento das suas aventuras em um só lugar.</p>
   </div>
 </div>
 
+<div class="notice" *ngIf="notification" role="status" aria-live="polite">
+  <span>✓ {{ notification }}</span>
+  <button type="button" (click)="dismissNotification()" aria-label="Dispensar mensagem">×</button>
+</div>
+
+<section class="dashboard" aria-label="Resumo das campanhas">
+  <button type="button" class="stat-card stat-total" [class.selected]="selectedFilter === 'Todas'" (click)="setFilter('Todas')" [attr.aria-pressed]="selectedFilter === 'Todas'">
+    <span class="stat-label">Todas as campanhas</span>
+    <span class="stat-number">{{ totalCampaigns }}</span>
+    <span class="stat-foot">Ver todas →</span>
+  </button>
+  <button type="button" class="stat-card stat-progress" [class.selected]="selectedFilter === 'Em andamento'" (click)="setFilter('Em andamento')" [attr.aria-pressed]="selectedFilter === 'Em andamento'">
+    <span class="stat-label">Em andamento</span>
+    <span class="stat-number">{{ inProgressCount }}</span>
+    <span class="stat-foot">Ver ativas →</span>
+  </button>
+  <button type="button" class="stat-card stat-paused" [class.selected]="selectedFilter === 'Pausada'" (click)="setFilter('Pausada')" [attr.aria-pressed]="selectedFilter === 'Pausada'">
+    <span class="stat-label">Pausadas</span>
+    <span class="stat-number">{{ pausedCount }}</span>
+    <span class="stat-foot">Ver pausadas →</span>
+  </button>
+  <button type="button" class="stat-card stat-finished" [class.selected]="selectedFilter === 'Finalizada'" (click)="setFilter('Finalizada')" [attr.aria-pressed]="selectedFilter === 'Finalizada'">
+    <span class="stat-label">Finalizadas</span>
+    <span class="stat-number">{{ finishedCount }}</span>
+    <span class="stat-foot">Ver encerradas →</span>
+  </button>
+</section>
+
+<div class="list-heading">
+  <div>
+    <h3>Suas aventuras</h3>
+    <p class="filter-caption">
+      Mostrando: <strong>{{ selectedFilterLabel }}</strong>
+    </p>
+  </div>
+  <button
+    type="button"
+    class="clear-filter"
+    *ngIf="selectedFilter !== 'Todas'"
+    (click)="setFilter('Todas')"
+  >
+    Limpar filtro
+  </button>
+</div>
+
+<div class="cards" *ngIf="filteredCampaigns.length > 0; else noCampaigns">
+  <a class="card" [class.card-finalized]="c.status === 'Finalizada'" *ngFor="let c of filteredCampaigns" [routerLink]="['/campanha', c.id]" [attr.aria-label]="'Abrir campanha ' + c.name">
+    <div class="card-header">
+      <span class="badge" [attr.data-system]="c.system">{{ c.system }}</span>
+      <span class="icon" aria-hidden="true">{{ getIcon(c.system) }}</span>
+      <span class="campaign-status" [class.status-paused]="c.status === 'Pausada'" [class.status-finalized]="c.status === 'Finalizada'">{{ c.status || 'Em andamento' }}</span>
+    </div>
+    <h3>{{ c.name }}</h3>
+    <p>{{ c.description || 'Sem descrição cadastrada.' }}</p>
+    <small *ngIf="c.status === 'Finalizada'" class="archived-hint">Campanha encerrada · disponível para consulta</small>
+  </a>
+</div>
 <ng-template #noCampaigns>
   <div class="empty-state">
-    <p>Nenhuma campanha encontrada para este filtro.</p>
-    <button type="button" class="clear-filter" *ngIf="selectedFilter !== 'Todas'" (click)="setFilter('Todas')">Ver todas as campanhas</button>
+    <div class="empty-icon" aria-hidden="true">📜</div>
+    <h3>{{ totalCampaigns === 0 ? 'Sua jornada começa aqui' : 'Nenhuma campanha neste status' }}</h3>
+    <p>{{ totalCampaigns === 0 ? 'Crie sua primeira campanha para organizar suas aventuras.' : 'Selecione outro card do painel para visualizar campanhas de outro status.' }}</p>
+    <a *ngIf="totalCampaigns === 0" class="new-campaign" routerLink="/nova">Criar primeira campanha</a>
+    <button type="button" class="clear-filter" *ngIf="totalCampaigns > 0 && selectedFilter !== 'Todas'" (click)="setFilter('Todas')">Ver todas as campanhas</button>
   </div>
 </ng-template>

@@ -1,15 +1,6 @@
-<nav class="navbar">
-  <div class="left">
-    <span class="logo" [routerLink]="['/']">🎲 Campanhas</span>
-  </div>
-
-  <div class="right">
-    <button class="icon-btn" [routerLink]="['/']" title="Início">
-      🏠
-    </button>
-
-    <button class="icon-btn" [routerLink]="['/nova']" title="Nova campanha">
-      ➕
-    </button>
-  </div>
+<nav class="navbar" aria-label="Navegação principal">
+  <a class="logo" routerLink="/" title="Ir para campanhas">🎲 Campanhas</a>
+  <a class="new-campaign-nav" routerLink="/nova" title="Criar nova campanha">
+    <span aria-hidden="true">＋</span> Nova campanha
+  </a>
 </nav>

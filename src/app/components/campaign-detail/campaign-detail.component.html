@@ -1,23 +1,37 @@
-<div *ngIf="!campaign">
-  <p>Campanha não encontrada.</p>
-  <button routerLink="/">Voltar</button>
+<div *ngIf="!campaign" class="detail-empty">
+  <h2>Campanha não encontrada</h2>
+  <p>Ela pode ter sido excluída ou o link pode estar incorreto.</p>
+  <a routerLink="/">Voltar para minhas campanhas</a>
 </div>
-
 <div *ngIf="campaign">
+  <div class="notice" *ngIf="notification" role="status" aria-live="polite">
+    <span>✓ {{ notification }}</span>
+    <button type="button" (click)="dismissNotification()" aria-label="Dispensar mensagem">×</button>
+  </div>
   <h2>{{ campaign.name }}</h2>
-
-  <p><strong>Status:</strong> <span class="detail-status" [class.finished]="campaign.status === 'Finalizada'">{{ campaign.status || 'Em andamento' }}</span></p>
+  <p><strong>Status:</strong> <span class="detail-status" [class.finished]="campaign.status === 'Finalizada'" [class.paused]="campaign.status === 'Pausada'">{{ campaign.status || 'Em andamento' }}</span></p>
   <p><strong>Sistema:</strong> {{ campaign.system }}</p>
-  <p><strong>Descrição:</strong> {{ campaign.description }}</p>
-
+  <p><strong>Descrição:</strong> {{ campaign.description || '—' }}</p>
   <p><strong>Anotações:</strong> {{ campaign.notes || '—' }}</p>
   <p><strong>Número de sessões:</strong> {{ campaign.sessions ?? '—' }}</p>
-  <p><strong>Personagens:</strong> {{ campaign.characters || '—' }}</p>
-
+  <div class="detail-characters">
+    <strong>Personagens:</strong>
+    <ul *ngIf="charactersList.length > 0; else noCharacters" aria-label="Personagens da campanha">
+      <li *ngFor="let name of charactersList">{{ name }}</li>
+    </ul>
+    <ng-template #noCharacters><span> —</span></ng-template>
+  </div>
   <div class="actions">
-  <button (click)="edit()" title="Editar">✏️</button>
-  <button class="delete" (click)="delete()" title="Excluir">🗑️</button>
-  <button routerLink="/" title="Voltar">⬅️</button>
-</div>
-
+    <button type="button" (click)="edit()">✏️ Editar</button>
+    <button type="button" class="delete" (click)="requestDelete()">🗑️ Excluir</button>
+    <a class="back-button" routerLink="/">← Voltar</a>
+  </div>
+  <div *ngIf="showDeleteConfirmation" class="confirmation" role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-desc">
+    <h3 id="delete-title">Excluir esta campanha?</h3>
+    <p id="delete-desc">A campanha “{{ campaign.name }}” será removida permanentemente. Esta ação não poderá ser desfeita.</p>
+    <div class="actions">
+      <button type="button" (click)="cancelDelete()" autofocus>Cancelar</button>
+      <button type="button" class="delete" (click)="confirmDelete()">Sim, excluir campanha</button>
+    </div>
+  </div>
 </div>

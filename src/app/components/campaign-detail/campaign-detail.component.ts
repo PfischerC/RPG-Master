@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CampaignService, Campaign } from '../../services/campaign.service';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-campaign-detail',
@@ -12,28 +13,43 @@ import { CampaignService, Campaign } from '../../services/campaign.service';
 })
 export class CampaignDetailComponent {
   campaign?: Campaign;
+  notification = '';
+  showDeleteConfirmation = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private service: CampaignService
+    private service: CampaignService,
+    private feedback: FeedbackService
   ) {}
 
   ngOnInit() {
     const idStr = this.route.snapshot.paramMap.get('id');
     const id = idStr ? Number(idStr) : NaN;
-    console.log('Detail: id param =', idStr);
     this.campaign = isNaN(id) ? undefined : this.service.get(id);
-    console.log('Detail: loaded campaign =', this.campaign);
+    this.notification = this.feedback.consume();
   }
 
-  delete() {
-    if (!this.campaign) return;
-    if (confirm('Deseja excluir esta campanha?')) {
-      this.service.delete(this.campaign.id);
-      this.router.navigate(['/']);
-    }
+  requestDelete(): void {
+    this.showDeleteConfirmation = true;
   }
+
+  cancelDelete(): void {
+    this.showDeleteConfirmation = false;
+  }
+
+  confirmDelete(): void {
+    if (!this.campaign) return;
+    this.service.delete(this.campaign.id);
+    this.feedback.show('Campanha excluída com sucesso.');
+    this.router.navigate(['/']);
+  }
+
+  get charactersList(): string[] {
+    return (this.campaign?.characters ?? '').split(/[,;\n\r]+/).map(name => name.trim()).filter(Boolean);
+  }
+
+  dismissNotification(): void { this.notification = ''; }
 
   edit() {
     if (!this.campaign) return;
