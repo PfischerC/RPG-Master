@@ -14,13 +14,55 @@
   <p><strong>Descrição:</strong> {{ campaign.description || '—' }}</p>
   <p><strong>Anotações:</strong> {{ campaign.notes || '—' }}</p>
   <p><strong>Número de sessões:</strong> {{ campaign.sessions ?? '—' }}</p>
-  <div class="detail-characters">
-    <strong>Personagens:</strong>
-    <ul *ngIf="charactersList.length > 0; else noCharacters" aria-label="Personagens da campanha">
-      <li *ngFor="let name of charactersList">{{ name }}</li>
-    </ul>
-    <ng-template #noCharacters><span> —</span></ng-template>
-  </div>
+  <section class="character-section" aria-label="Fichas dos personagens">
+    <div class="character-section-heading">
+      <div>
+        <h3>Personagens</h3>
+        <p class="muted">Clique em um personagem para abrir e personalizar sua ficha.</p>
+      </div>
+      <a [routerLink]="['/editar', campaign.id]" class="manage-characters">Gerenciar nomes</a>
+    </div>
+
+    <div *ngIf="characterSheets.length > 0; else noCharacters" class="character-buttons">
+      <button type="button" *ngFor="let sheet of characterSheets" class="character-button"
+        [class.active]="selectedCharacterId === sheet.id"
+        [attr.aria-expanded]="selectedCharacterId === sheet.id"
+        (click)="openCharacter(sheet)">{{ sheet.name }} <span aria-hidden="true">{{ selectedCharacterId === sheet.id ? '▴' : '▾' }}</span></button>
+    </div>
+    <ng-template #noCharacters><p class="muted">Nenhum personagem cadastrado. Use “Gerenciar nomes” para adicionar o primeiro.</p></ng-template>
+
+    <div class="sheet" *ngIf="selectedCharacter as sheet">
+      <div class="sheet-title"><h4>Ficha de {{ sheet.name }}</h4><span class="saved-label">Salvamento automático</span></div>
+      <label class="sheet-label" [for]="'description-' + sheet.id">Descrição do personagem</label>
+      <textarea [id]="'description-' + sheet.id" rows="2" [(ngModel)]="sheet.description" (ngModelChange)="saveCharacterChanges()" placeholder="História, personalidade, aparência ou outros detalhes..."></textarea>
+
+      <div class="sheet-section" *ngFor="let section of sections">
+        <ng-container *ngIf="sheet.fields.length && hasFieldsInSection(sheet, section)">
+          <h5>{{ section }}</h5>
+          <div class="sheet-fields">
+            <ng-container *ngFor="let field of sheet.fields; trackBy: trackField">
+              <div class="sheet-field" *ngIf="field.section === section">
+                <div class="sheet-field-head">
+                  <input class="field-label-input" [(ngModel)]="field.label" (ngModelChange)="saveCharacterChanges()" aria-label="Nome do atributo" maxlength="70" />
+                  <button class="remove-field" type="button" (click)="removeField(field.id)" [attr.aria-label]="'Excluir atributo ' + field.label" title="Excluir atributo">×</button>
+                </div>
+                <input type="text" [(ngModel)]="field.value" (ngModelChange)="saveCharacterChanges()" [attr.aria-label]="'Valor de ' + field.label" placeholder="Digite o valor" />
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+      <p *ngIf="sheet.fields.length === 0" class="muted sheet-empty">Esta ficha ainda não possui atributos. Adicione os campos que precisar.</p>
+      <div class="add-field-panel">
+        <h5>Adicionar atributo</h5>
+        <div class="add-field-grid">
+          <div><label for="field-name">Nome do campo</label><input id="field-name" [(ngModel)]="newFieldLabel" maxlength="70" placeholder="Ex.: Classe, Sanidade, Mana" (keydown.enter)="$event.preventDefault(); addField()" /></div>
+          <div><label for="field-section">Categoria</label><select id="field-section" [(ngModel)]="newFieldSection"><option *ngFor="let section of sections" [value]="section">{{ section }}</option></select></div>
+          <button type="button" (click)="addField()" [disabled]="!newFieldLabel.trim()">+ Adicionar</button>
+        </div>
+      </div>
+    </div>
+  </section>
   <div class="actions">
     <button type="button" (click)="edit()">✏️ Editar</button>
     <button type="button" class="delete" (click)="requestDelete()">🗑️ Excluir</button>

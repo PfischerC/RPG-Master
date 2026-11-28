@@ -19,3 +19,34 @@ button:focus-visible, a:focus-visible { outline: 2px solid #c6ddff; outline-offs
 .detail-characters { margin: 10px 0; }
 .detail-characters ul { list-style: disc; padding-left: 25px; margin: 7px 0; }
 .detail-characters li { margin: 4px 0; }
+
+/* Fichas personalizáveis — integradas à página da campanha */
+.character-section { margin-top: 24px; border: 1px solid #3b3b3b; border-radius: 12px; padding: 18px; background: #1c1c1c; }
+.character-section-heading, .sheet-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.character-section h3, .sheet-title h4 { margin: 0 0 6px; }
+.muted { color: #ababab; font-size: 13px; }
+.manage-characters { color: #b6d7fc; text-decoration: none; font-size: 13px; }
+.manage-characters:hover { text-decoration: underline; }
+.character-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.character-button { background: #282f39; color: #f2f2f2; border: 1px solid #516072; border-radius: 8px; padding: 9px 13px; cursor: pointer; }
+.character-button.active { background: #31577d; border-color: #a8cef4; }
+.character-button span { margin-left: 8px; }
+.sheet { margin-top: 12px; padding: 18px; background: #222833; border: 1px solid #465365; border-radius: 10px; }
+.saved-label { color: #9ecdb2; font-size: 12px; }
+.sheet-label, .add-field-grid label { display: block; color: #d4dbe5; font-size: 13px; margin-bottom: 6px; }
+.sheet input, .sheet textarea, .sheet select { width: 100%; min-width: 0; padding: 9px 11px; background: #171c24; color: #f8f8f8; border: 1px solid #546176; border-radius: 7px; font-size: 14px; }
+.sheet textarea { resize: vertical; }
+.sheet input:focus-visible, .sheet textarea:focus-visible, .sheet select:focus-visible { outline: 2px solid #99bef0; }
+.sheet-section h5 { margin: 18px 0 10px; color: #e4eaf5; font-size: 14px; }
+.sheet-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sheet-field { padding: 10px; background: #252f3e; border-radius: 9px; }
+.sheet-field-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.sheet-field-head .field-label-input { border: 0; background: transparent; padding: 4px; font-weight: 700; }
+.sheet .remove-field { flex: 0 0 auto; width: 28px; padding: 2px; background: #563238; color: #ffd9d9; border: 1px solid #84535c; border-radius: 6px; cursor: pointer; }
+.sheet-empty { margin: 14px 0; }
+.add-field-panel { margin-top: 20px; padding-top: 16px; border-top: 1px solid #4c5868; }
+.add-field-panel h5 { margin: 0 0 12px; font-size: 14px; }
+.add-field-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.add-field-grid button { padding: 9px 14px; background: #326395; color: white; border: 1px solid #80b3ed; border-radius: 7px; cursor: pointer; }
+.add-field-grid button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 720px) { .sheet-fields { grid-template-columns: 1fr; } .add-field-grid { grid-template-columns: 1fr; } .character-section, .sheet { padding: 12px; } }
